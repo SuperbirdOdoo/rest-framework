@@ -1,18 +1,18 @@
 # Copyright 2022 ACSONE SA/NV
-# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+# License LGPL-3.0 or later (http://www.gnu.org/licenses/LGPL).
 
 from odoo import api, models
 
 
-class IrRule(models.Model):
-    """Add authenticated_partner_id in record rule evaluation context.
+class IrAccess(models.Model):
+    """Add authenticated_partner_id in access domain evaluation context.
 
     This come from the env current odoo environment which is
     populated by dependency method authenticated_partner_env or authenticated_partner
     when a route handler depends one of them and is called by the FastAPI service layer.
     """
 
-    _inherit = "ir.rule"
+    _inherit = "ir.access"
 
     @api.model
     def _eval_context(self):
@@ -22,6 +22,7 @@ class IrRule(models.Model):
         )
         return ctx
 
-    def _compute_domain_keys(self):
-        """Return the list of context keys to use for caching ``_compute_domain``."""
-        return super()._compute_domain_keys() + ["authenticated_partner_id"]
+    def _get_access_context(self):
+        """Return context values used to evaluate access domains."""
+        yield from super()._get_access_context()
+        yield self.env.context.get("authenticated_partner_id", False)
